@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A real app only where the android workload is installed; otherwise an empty library. -->
+  <PropertyGroup>
+    <TargetFramework Condition="'$(EnableAndroidHead)' == 'true'">net10.0-android</TargetFramework>
+    <TargetFramework Condition="'$(EnableAndroidHead)' != 'true'">net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(EnableAndroidHead)' == 'true'">
+    <OutputType>Exe</OutputType>
+    <ApplicationId>com.majorsilence.paint</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(EnableAndroidHead)' == 'true'">
+    <ProjectReference Include="..\..\src\Paint.App\Paint.App.csproj" />
+    <PackageReference Include="Majorsilence.Forms.Avalonia" />
+    <PackageReference Include="Avalonia.Android" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(EnableAndroidHead)' != 'true'">
+    <Compile Remove="App.cs" />
+    <Compile Remove="MainActivity.cs" />
+  </ItemGroup>
+</Project>

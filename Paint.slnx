@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/heads/">
+    <Project Path="heads/Paint.Android/Paint.Android.csproj" />
+    <Project Path="heads/Paint.Desktop/Paint.Desktop.csproj" />
+    <Project Path="heads/Paint.iOS/Paint.iOS.csproj" />
+    <Project Path="heads/Paint.Wasm/Paint.Wasm.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Paint.App/Paint.App.csproj" />
+    <Project Path="src/Paint.Core/Paint.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Paint.Tests/Paint.Tests.csproj" />
+  </Folder>
+</Solution>

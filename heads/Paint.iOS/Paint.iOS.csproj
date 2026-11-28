@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A real app only on macOS with the ios workload; otherwise an empty library. -->
+  <PropertyGroup>
+    <TargetFramework Condition="'$(EnableIOSHead)' == 'true'">net10.0-ios</TargetFramework>
+    <TargetFramework Condition="'$(EnableIOSHead)' != 'true'">net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(EnableIOSHead)' == 'true'">
+    <OutputType>Exe</OutputType>
+    <ApplicationId>com.majorsilence.paint</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <SupportedOSPlatformVersion>13.0</SupportedOSPlatformVersion>
+    <!-- A transitive Avalonia design-time assembly is not trim-annotated (IL2104); keep that a
+         warning without relaxing warnings-as-errors for this project's own code. -->
+    <ILLinkTreatWarningsAsErrors>false</ILLinkTreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(EnableIOSHead)' == 'true'">
+    <ProjectReference Include="..\..\src\Paint.App\Paint.App.csproj" />
+    <PackageReference Include="Majorsilence.Forms.Avalonia" />
+    <PackageReference Include="Avalonia.iOS" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(EnableIOSHead)' != 'true'">
+    <Compile Remove="AppDelegate.cs" />
+    <Compile Remove="Main.cs" />
+  </ItemGroup>
+</Project>

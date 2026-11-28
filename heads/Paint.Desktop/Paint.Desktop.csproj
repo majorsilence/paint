@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Windows, macOS and Linux on the Avalonia backend. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(_TargetFramework)</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Paint.App\Paint.App.csproj" />
+    <PackageReference Include="Majorsilence.Forms.Avalonia" />
+    <!-- For the render-headless switch in Program.cs. -->
+    <PackageReference Include="Majorsilence.Forms.Headless" />
+  </ItemGroup>
+</Project>

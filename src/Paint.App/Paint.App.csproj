@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The shared UI. References only the Majorsilence.Forms core; each head brings its own backend. -->
+  <PropertyGroup>
+    <TargetFramework>$(_TargetFramework)</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Paint.Core\Paint.Core.csproj" />
+    <PackageReference Include="Majorsilence.Forms" />
+  </ItemGroup>
+</Project>

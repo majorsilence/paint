@@ -1,0 +1,29 @@
+<Project>
+  <PropertyGroup>
+    <_TargetFramework>net10.0</_TargetFramework>
+    <Version>1.0.0</Version>
+    <Authors>Peter Gill</Authors>
+    <PackageLicenseExpression>MIT OR Apache-2.0 OR BSD-3-Clause</PackageLicenseExpression>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
+    <!-- NU1507: the machine's own list of NuGet sources, which this repo does not control. -->
+    <NoWarn>$(NoWarn);NU1507</NoWarn>
+  </PropertyGroup>
+
+  <!-- The mobile heads need their workloads just to compile, so they only become real apps where the
+       workload is present and are empty net10.0 libraries elsewhere. Same probes as the
+       Majorsilence.Forms repository, plus ~/.dotnet,
+       where a user-local workload install puts its packs. Force with -p:EnableAndroidHead=true / -p:EnableIOSHead=true. -->
+  <PropertyGroup>
+    <_DotNetRoot>$([System.IO.Path]::GetFullPath('$(MSBuildToolsPath)/../..'))</_DotNetRoot>
+    <EnableAndroidHead Condition="'$(EnableAndroidHead)' == '' and (
+        Exists('$(_DotNetRoot)/packs/Microsoft.Android.Sdk.Windows') or
+        Exists('$(_DotNetRoot)/packs/Microsoft.Android.Sdk.Darwin') or
+        Exists('$(_DotNetRoot)/packs/Microsoft.Android.Sdk.Linux') or
+        Exists('$(HOME)/.dotnet/packs/Microsoft.Android.Sdk.Linux') or
+        Exists('$(HOME)/.dotnet/packs/Microsoft.Android.Sdk.Darwin'))">true</EnableAndroidHead>
+    <!-- The ios workload installs on macOS only. -->
+    <EnableIOSHead Condition="'$(EnableIOSHead)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">true</EnableIOSHead>
+  </PropertyGroup>
+</Project>
