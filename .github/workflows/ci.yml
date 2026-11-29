@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# global.json pins SDK 10: runner images that also carry SDK 11 would otherwise use it, and the
+# net10.0 browser and iOS workloads do not install or link correctly under it.
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test
+        run: dotnet test tests/Paint.Tests -c Release
+      - name: Build the desktop app
+        run: dotnet build heads/Paint.Desktop -c Release
+
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet workload install wasm-tools
+      - name: Publish the web app
+        run: dotnet publish heads/Paint.Wasm -c Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paint-wasm
+          path: heads/Paint.Wasm/bin/Release/net10.0-browser/publish/wwwroot
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: dotnet workload install android
+      - name: Build the APK
+        run: dotnet build heads/Paint.Android -c Release -p:EnableAndroidHead=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paint-android
+          path: heads/Paint.Android/bin/Release/net10.0-android/*-Signed.apk
+          if-no-files-found: error
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # Pinned: a newer workload set can demand an Xcode the runner image does not have yet. The same
+      # pin as the Majorsilence.Forms repository; move it when the image moves.
+      - run: dotnet workload install ios --version 10.0.401
+      - name: Build for the simulator
+        run: dotnet build heads/Paint.iOS -c Release -p:EnableIOSHead=true -r iossimulator-arm64

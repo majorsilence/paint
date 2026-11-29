@@ -23,7 +23,12 @@
         Exists('$(_DotNetRoot)/packs/Microsoft.Android.Sdk.Linux') or
         Exists('$(HOME)/.dotnet/packs/Microsoft.Android.Sdk.Linux') or
         Exists('$(HOME)/.dotnet/packs/Microsoft.Android.Sdk.Darwin'))">true</EnableAndroidHead>
-    <!-- The ios workload installs on macOS only. -->
-    <EnableIOSHead Condition="'$(EnableIOSHead)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">true</EnableIOSHead>
+  </PropertyGroup>
+  <!-- The ios workload installs on macOS only, and not on every Mac: look for its SDK pack, whose folder
+       name carries the version. -->
+  <PropertyGroup Condition="'$(EnableIOSHead)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">
+    <_IOSPacks Condition="Exists('$(_DotNetRoot)/packs')">$([System.IO.Directory]::GetDirectories('$(_DotNetRoot)/packs', 'Microsoft.iOS.Sdk*').Length)</_IOSPacks>
+    <_UserIOSPacks Condition="Exists('$(HOME)/.dotnet/packs')">$([System.IO.Directory]::GetDirectories('$(HOME)/.dotnet/packs', 'Microsoft.iOS.Sdk*').Length)</_UserIOSPacks>
+    <EnableIOSHead Condition="('$(_IOSPacks)' != '' and '$(_IOSPacks)' != '0') or ('$(_UserIOSPacks)' != '' and '$(_UserIOSPacks)' != '0')">true</EnableIOSHead>
   </PropertyGroup>
 </Project>
