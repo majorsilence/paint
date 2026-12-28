@@ -7,6 +7,8 @@ phones.
 
 This is an independent project. It is not affiliated with or endorsed by Microsoft.
 
+![Paint showing a drawing of a sailing boat and a lighthouse](docs/screenshot.png)
+
 ## Features
 
 - All sixteen tools: free-form and rectangle select, eraser and colour eraser, fill, pick colour,
@@ -17,8 +19,8 @@ This is an independent project. It is not affiliated with or endorsed by Microso
 - Zoom to 800% with a pixel grid, View Bitmap, three levels of undo, and Repeat.
 - Opens BMP, PNG, JPEG and GIF. Saves BMP, PNG and JPEG.
 
-Not included: Print, Send, Set As Wallpaper and the help file. The clipboard holds pictures within
-the app only (see [FRAMEWORK_NOTES.md](FRAMEWORK_NOTES.md)).
+Not included: Print, Send, Set As Wallpaper and the help file. Pictures are offered to the system
+clipboard where the platform allows it, but exchanging them with other applications is untested.
 
 ## Layout
 
@@ -39,6 +41,16 @@ Needs the .NET 10 SDK.
 dotnet test -c Release                                  # build and test
 dotnet run --project heads/Paint.Desktop                # Windows, macOS, Linux
 ```
+
+**Native build** (self-contained, ahead-of-time compiled; needs a C toolchain, and is built on the
+system it targets):
+
+```bash
+dotnet publish heads/Paint.Desktop -c Release -r linux-x64 --self-contained -p:PublishAot=true
+```
+
+Use `win-x64` or `osx-arm64` on those systems (untested). Keep the Skia and HarfBuzz libraries from
+the publish folder beside the program.
 
 **Browser** (needs `dotnet workload install wasm-tools`):
 

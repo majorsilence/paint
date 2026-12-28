@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0 OR BSD-3-Clause
 using System.Drawing;
 using Majorsilence.Forms;
+using Majorsilence.Forms.Skia;
 using SkiaSharp;
 
 namespace PaintApp.Controls;
@@ -76,7 +77,7 @@ public sealed class TextToolbar : Panel
         var typeface = Family is { } name ? SKTypeface.FromFamilyName (name, style) : null;
 
         // The default typeface comes in one weight and slant, so those are synthesised for it.
-        return new SKFont (typeface ?? Theme.UIFont, PixelSize) {
+        return new SKFont (typeface ?? ThemeSkia.UIFont, PixelSize) {
             Embolden = typeface is null && Bold,
             SkewX = typeface is null && Italic ? -0.25f : 0,
         };

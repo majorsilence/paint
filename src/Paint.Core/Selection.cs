@@ -45,7 +45,7 @@ public sealed class Selection : IDisposable
         if (Outline is not null)
             canvas.ClipPath (Outline, SKClipOperation.Intersect, antialias: false);
 
-        canvas.DrawBitmap (image, -Bounds.Left, -Bounds.Top);
+        canvas.DrawBitmap (image, -Bounds.Left, -Bounds.Top, SKSamplingOptions.Default);
         return result;
     }
 
@@ -76,7 +76,7 @@ public sealed class Selection : IDisposable
             return;
 
         if (clear is not { } color) {
-            canvas.DrawBitmap (Floating, Bounds.Left, Bounds.Top);
+            canvas.DrawBitmap (Floating, Bounds.Left, Bounds.Top, SKSamplingOptions.Default);
             return;
         }
 
@@ -89,7 +89,7 @@ public sealed class Selection : IDisposable
                 pixels[i] = 0;
 
         masked.NotifyPixelsChanged ();
-        canvas.DrawBitmap (masked, Bounds.Left, Bounds.Top);
+        canvas.DrawBitmap (masked, Bounds.Left, Bounds.Top, SKSamplingOptions.Default);
     }
 
     /// <summary>Replaces the floating pixels (after a flip, rotate and so on). Takes ownership.</summary>

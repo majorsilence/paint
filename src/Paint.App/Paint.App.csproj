@@ -6,5 +6,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Paint.Core\Paint.Core.csproj" />
     <PackageReference Include="Majorsilence.Forms" />
+    <PackageReference Include="Majorsilence.Forms.Skia" />
   </ItemGroup>
 </Project>

@@ -19,10 +19,10 @@ public sealed class AvaloniaApp : Avalonia.Application
 {
     public override void OnFrameworkInitializationCompleted ()
     {
-        if (ApplicationLifetime is IActivityApplicationLifetime activityLifetime) {
+        if (ApplicationLifetime is IActivityApplicationLifetime activityLifetime && ApplicationLifetime is ISingleViewApplicationLifetime singleView) {
             activityLifetime.MainViewFactory = () => {
                 MSForms.Application.RunAndroid (() => new MainForm ());
-                return ((ISingleViewApplicationLifetime) ApplicationLifetime!).MainView!;
+                return singleView.MainView!;
             };
         }
 

@@ -25,7 +25,7 @@ public static class Bitmaps
         var result = Create (area.Width, area.Height, SKColors.Transparent);
         using var canvas = new SKCanvas (result);
         using var paint = new SKPaint { BlendMode = SKBlendMode.Src };
-        canvas.DrawBitmap (source, -area.Left, -area.Top, paint);
+        canvas.DrawBitmap (source, -area.Left, -area.Top, SKSamplingOptions.Default, paint);
         return result;
     }
 

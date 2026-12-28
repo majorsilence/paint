@@ -31,7 +31,7 @@ public static class ImageOps
     {
         var result = Bitmaps.Create (width, height, fill);
         using var canvas = new SKCanvas (result);
-        canvas.DrawBitmap (source, 0, 0);
+        canvas.DrawBitmap (source, 0, 0, SKSamplingOptions.Default);
         return result;
     }
 
@@ -58,7 +58,7 @@ public static class ImageOps
         using var canvas = new SKCanvas (result);
         canvas.Translate (-bounds.Left, -bounds.Top);
         canvas.Concat (in matrix);
-        canvas.DrawBitmap (source, 0, 0);
+        canvas.DrawBitmap (source, 0, 0, SKSamplingOptions.Default);
         return result;
     }
 

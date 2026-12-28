@@ -33,7 +33,7 @@ public static class ImageCodec
         using var decoded = SKBitmap.Decode (codec) ?? throw new InvalidDataException ("The picture file is damaged.");
         var result = Bitmaps.Create (decoded.Width, decoded.Height, SKColors.White);
         using var canvas = new SKCanvas (result);
-        canvas.DrawBitmap (decoded, 0, 0);
+        canvas.DrawBitmap (decoded, 0, 0, SKSamplingOptions.Default);
         return result;
     }
 

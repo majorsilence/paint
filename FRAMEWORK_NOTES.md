@@ -3,9 +3,10 @@
 What building this app turned up, against the 26.11.19 packages. Line numbers refer to the framework
 repository at commit `dc496bb8`.
 
-Fixes for all eight are proposed in
-[Majorsilence.Forms#742](https://github.com/majorsilence/Majorsilence.Forms/pull/742). The app keeps its
-workarounds until a framework release contains them.
+Fixes for all eight were merged in
+[Majorsilence.Forms#742](https://github.com/majorsilence/Majorsilence.Forms/pull/742), and the app now
+uses a later release (see `Directory.Packages.props`). Its workarounds have not been removed yet, so
+the list below describes 26.11.19.
 
 ## Gaps and bugs
 

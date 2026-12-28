@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0 OR BSD-3-Clause
 using System.Drawing;
 using Majorsilence.Forms;
+using Majorsilence.Forms.Skia;
 using PaintApp.Core;
 using PaintApp.Core.Tools;
 using SkiaSharp;
@@ -146,7 +147,7 @@ public sealed class ToolBox : Control
     private static void Label (SKCanvas canvas, SKRect area, SKColor color, string text)
     {
         using var paint = new SKPaint { Color = color, IsAntialias = true };
-        using var font = new SKFont (Theme.UIFont, 11);
+        using var font = new SKFont (ThemeSkia.UIFont, 11);
         canvas.DrawText (text, area.MidX, area.MidY + 4, SKTextAlign.Center, font, paint);
     }
 

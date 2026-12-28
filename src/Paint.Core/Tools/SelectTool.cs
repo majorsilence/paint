@@ -137,13 +137,13 @@ public sealed class SelectTool : Tool
         if (trace.Count < 3 || bounds.Width < 2 || bounds.Height < 2)
             return null;
 
-        var path = new SKPath ();
-        path.MoveTo (trace[0].X - left, trace[0].Y - top);
+        using var builder = new SKPathBuilder ();
+        builder.MoveTo (trace[0].X - left, trace[0].Y - top);
 
         foreach (var point in trace.Skip (1))
-            path.LineTo (point.X - left, point.Y - top);
+            builder.LineTo (point.X - left, point.Y - top);
 
-        path.Close ();
-        return new Selection (bounds, path);
+        builder.Close ();
+        return new Selection (bounds, builder.Detach ());
     }
 }

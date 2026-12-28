@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0 OR BSD-3-Clause
 using Majorsilence.Forms;
+using Majorsilence.Forms.Skia;
 using PaintApp.Controls;
 using PaintApp.Core;
 using PaintApp.Dialogs;
@@ -100,9 +101,15 @@ public partial class MainForm
             redo.Enabled = Editor.Document.CanRedo;
             cut.Enabled = copy.Enabled = selected || typing;
             clearSelection.Enabled = copyTo.Enabled = selected;
-            paste.Enabled = typing || Clipboard.ContainsImage ();
+            paste.Enabled = true;
         };
-        edit.DropDownOpening += (_, _) => UpdateEditMenu ();
+        // Asking the system clipboard is slow, too slow to do on every change. So Paste is greyed only
+        // while the menu is open, and Ctrl+V still works for a picture copied elsewhere since.
+        edit.DropDownOpening += (_, _) => {
+            UpdateEditMenu ();
+            paste.Enabled = textEntry is not null || Clipboard.ContainsImage ();
+        };
+        edit.DropDownClosed += (_, _) => UpdateEditMenu ();
         view.DropDownOpening += (_, _) => {
             toolBox.Checked = ToolBox.Visible;
             colorBox.Checked = ColorBox.Visible;

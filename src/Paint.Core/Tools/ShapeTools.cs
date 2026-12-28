@@ -151,21 +151,22 @@ public sealed class BoxTool : ShapeTool
     protected override void DrawShape (SKCanvas canvas)
     {
         var bounds = Drawing.Between (start, end);
-        using var path = new SKPath ();
+        using var builder = new SKPathBuilder ();
 
         switch (shape) {
             case BoxShape.Rectangle:
-                path.AddRect (bounds);
+                builder.AddRect (bounds);
                 break;
             case BoxShape.Ellipse:
-                path.AddOval (bounds);
+                builder.AddOval (bounds);
                 break;
             default:
                 var radius = Math.Min (8, Math.Min (bounds.Width, bounds.Height) / 2);
-                path.AddRoundRect (bounds, radius, radius);
+                builder.AddRoundRect (bounds, radius, radius);
                 break;
         }
 
+        using var path = builder.Detach ();
         Drawing.Shape (canvas, path, Settings.FillStyle, Editor.ColorFor (Button), Editor.OtherColor (Button), Settings.LineWidth);
     }
 }
@@ -231,9 +232,10 @@ public sealed class CurveTool : ShapeTool
     protected override void DrawShape (SKCanvas canvas)
     {
         using var paint = Drawing.Stroke (Editor.ColorFor (Button), Settings.LineWidth);
-        using var path = new SKPath ();
-        path.MoveTo (Drawing.Center (start));
-        path.CubicTo (Drawing.Center (control1), Drawing.Center (control2), Drawing.Center (end));
+        using var builder = new SKPathBuilder ();
+        builder.MoveTo (Drawing.Center (start));
+        builder.CubicTo (Drawing.Center (control1), Drawing.Center (control2), Drawing.Center (end));
+        using var path = builder.Detach ();
         canvas.DrawPath (path, paint);
     }
 }
@@ -316,14 +318,18 @@ public sealed class PolygonTool : ShapeTool
 
     protected override void DrawShape (SKCanvas canvas)
     {
-        using var path = new SKPath ();
-        path.MoveTo (Drawing.Center (points[0]));
+        using var builder = new SKPathBuilder ();
+        builder.MoveTo (Drawing.Center (points[0]));
 
         foreach (var point in points.Skip (1))
-            path.LineTo (Drawing.Center (point));
+            builder.LineTo (Drawing.Center (point));
+
+        if (closed)
+            builder.Close ();
+
+        using var path = builder.Detach ();
 
         if (closed) {
-            path.Close ();
             Drawing.Shape (canvas, path, Settings.FillStyle, Editor.ColorFor (Button), Editor.OtherColor (Button), Settings.LineWidth);
         } else {
             using var paint = Drawing.Stroke (Editor.ColorFor (Button), Settings.LineWidth);
