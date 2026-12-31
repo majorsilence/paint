@@ -1,8 +1,8 @@
 # Project site
 
-A [Jekyll](https://jekyllrb.com) site for GitHub Pages. To publish it, choose **Deploy from a branch** in
-the repository's **Settings > Pages**, with the `main` branch and the `/docs` folder. After that, every
-push to `main` updates it.
+A [Jekyll](https://jekyllrb.com) site, published to <https://majorsilence.github.io/paint/> by the
+[Pages workflow](../.github/workflows/pages.yml) whenever a push to `main` changes this folder. The
+repository's **Settings > Pages** must have **GitHub Actions** as the source.
 
 To build it locally with the image GitHub uses, from the root of the repository:
 
