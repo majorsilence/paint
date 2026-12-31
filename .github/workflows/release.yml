@@ -1,0 +1,126 @@
+name: Release
+
+# Builds the desktop app as a single native executable for each system. Pushing a tag such as v1.2.3
+# also puts them in a draft release, to be checked and published by hand.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64, name: windows-x64 }
+          - { os: macos-latest, rid: osx-arm64, name: macos-arm64 }
+          # Pinned: the build machine sets the oldest glibc the executable runs on, and the static
+          # libraries need at least this one.
+          - { os: ubuntu-24.04, rid: linux-x64, name: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install link libraries and a virtual display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang zlib1g-dev libfontconfig1-dev libfreetype-dev \
+            libgl1 libice6 libsm6 libx11-6 xauth xvfb
+
+      - name: Publish
+        run: |
+          version=()
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then version=("-p:Version=${GITHUB_REF_NAME#v}"); fi
+          dotnet publish heads/Paint.Desktop -c Release -r ${{ matrix.rid }} -o publish ${version[@]+"${version[@]}"}
+
+      # Linking these libraries in means shipping their notices, which publishing does not collect.
+      - name: Package
+        run: |
+          exe=; if [[ $RUNNER_OS == Windows ]]; then exe=.exe; fi
+          mkdir package
+          cp "publish/Paint.Desktop$exe" "package/Paint$exe"
+          cp LICENSE-* package/
+
+          case $RUNNER_OS in
+            Windows) os=win32 ;;
+            macOS) os=macos ;;
+            Linux) os=linux ;;
+          esac
+          shopt -s nullglob
+          notices=(~/.nuget/packages/majorsilence.nativestatic.*."$os"/*/THIRD-PARTY-NOTICES.txt)
+          if (( ${#notices[@]} < 2 )); then echo "::error::Library notices not found"; exit 1; fi
+          {
+            cat THIRD-PARTY-NOTICES.md
+            for file in "${notices[@]}" "$DOTNET_ROOT/LICENSE.txt" "$DOTNET_ROOT/ThirdPartyNotices.txt"; do
+              printf '\n\n%s\n\n' '================================================================'
+              cat "$file"
+            done
+          } > package/THIRD-PARTY-NOTICES.txt
+
+          name=Paint-${{ matrix.name }}
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then name=Paint-${GITHUB_REF_NAME#v}-${{ matrix.name }}; fi
+          mkdir dist
+          if [[ $RUNNER_OS == Windows ]]; then
+            (cd package && 7z a "../dist/$name.zip" .)
+          else
+            tar -czf "dist/$name.tar.gz" -C package .
+          fi
+
+      # From an otherwise empty folder, so that a library it still needs beside it is missed.
+      - name: Check the executable
+        timeout-minutes: 3
+        run: |
+          exe=; if [[ $RUNNER_OS == Windows ]]; then exe=.exe; fi
+          mkdir check && cp "package/Paint$exe" check/ && cd check
+          "./Paint$exe" --render-headless window.png 740 640
+          test "$(wc -c < window.png)" -gt 5000
+
+          if [[ $RUNNER_OS == Linux ]]; then
+            Xvfb :99 -screen 0 1024x768x24 &
+            export DISPLAY=:99
+            sleep 2
+          fi
+          "./Paint$exe" &
+          app=$!
+          sleep 10
+          if ! kill -0 $app; then echo "::error::Paint did not stay open"; exit 1; fi
+          kill $app
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Paint-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  draft-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          options=(--draft --verify-tag --generate-notes --title "Paint ${GITHUB_REF_NAME#v}")
+          if [[ $GITHUB_REF_NAME == *-* ]]; then options+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/* "${options[@]}"

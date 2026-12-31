@@ -16,5 +16,10 @@ the following, each under its own licence. Check the exact set for a release in
 | .NET runtime and libraries | MIT | all |
 | AndroidX, Kotlin and Google Android bindings | MIT (bindings) and Apache-2.0 (libraries) | Android |
 
+This software is based in part on the work of the Independent JPEG Group.
+
+The native desktop executables have these libraries linked in. Their downloads carry the full licence
+texts in `THIRD-PARTY-NOTICES.txt`.
+
 The tool icons and the rest of the artwork are drawn by this repository's code. No Microsoft code,
 bitmaps, icons or help text are included.

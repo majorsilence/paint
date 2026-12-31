@@ -21,15 +21,16 @@ dotnet run --project heads/Paint.Desktop                # Windows, macOS, Linux
 
 ## Native build
 
-A self-contained program, compiled ahead of time. It needs a C toolchain, and must be built on the
+One self-contained executable, compiled ahead of time. It needs a C toolchain, and must be built on the
 system it targets.
 
 ```bash
-dotnet publish heads/Paint.Desktop -c Release -r linux-x64 --self-contained -p:PublishAot=true
+dotnet publish heads/Paint.Desktop -c Release -r linux-x64
 ```
 
-Use `win-x64` or `osx-arm64` on those systems (untested). Keep the Skia and HarfBuzz libraries from
-the publish folder beside the program.
+Use `win-x64` or `osx-arm64` on those systems. On Linux this also needs `clang`, `zlib1g-dev`,
+`libfontconfig1-dev` and `libfreetype-dev`, and the result runs only on systems with the same or a newer
+glibc.
 
 ## Browser
 

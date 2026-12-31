@@ -43,15 +43,16 @@ dotnet test -c Release                                  # build and test
 dotnet run --project heads/Paint.Desktop                # Windows, macOS, Linux
 ```
 
-**Native build** (self-contained, ahead-of-time compiled; needs a C toolchain, and is built on the
-system it targets):
+**Native build** (one self-contained executable, compiled ahead of time; built on the system it
+targets, with a C toolchain):
 
 ```bash
-dotnet publish heads/Paint.Desktop -c Release -r linux-x64 --self-contained -p:PublishAot=true
+dotnet publish heads/Paint.Desktop -c Release -r linux-x64
 ```
 
-Use `win-x64` or `osx-arm64` on those systems (untested). Keep the Skia and HarfBuzz libraries from
-the publish folder beside the program.
+Use `win-x64` or `osx-arm64` on those systems. On Linux this also needs `clang`, `zlib1g-dev`,
+`libfontconfig1-dev` and `libfreetype-dev`, and the result runs only on systems with the same or a newer
+glibc. The other files in the publish folder are debug symbols.
 
 **Browser** (needs `dotnet workload install wasm-tools`):
 
@@ -81,6 +82,19 @@ To draw the window to a PNG without a display:
 ```bash
 dotnet run --project heads/Paint.Desktop -- --render-headless window.png 800 600
 ```
+
+## Releases
+
+Every push builds the native executables for Windows (x64), macOS (Apple silicon) and Linux (x64, Ubuntu
+24.04 or newer). A tag also puts them in a draft release on GitHub, to be checked and published by hand:
+
+```bash
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+The executables are not signed, so Windows and macOS warn about them. On macOS, run
+`xattr -d com.apple.quarantine Paint` after unpacking.
 
 ## Touch screens
 

@@ -1,12 +1,14 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <MajorsilenceFormsVersion>26.13.0</MajorsilenceFormsVersion>
+    <MajorsilenceFormsVersion>26.13.1</MajorsilenceFormsVersion>
     <AvaloniaVersion>12.2.2</AvaloniaVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Majorsilence.Forms" Version="$(MajorsilenceFormsVersion)" />
     <PackageVersion Include="Majorsilence.Forms.Avalonia" Version="$(MajorsilenceFormsVersion)" />
+    <!-- Needs exactly the SkiaSharp and Avalonia versions its libraries were built from; publishing fails otherwise. -->
+    <PackageVersion Include="Majorsilence.Forms.Avalonia.NativeStatic" Version="$(MajorsilenceFormsVersion)" />
     <PackageVersion Include="Majorsilence.Forms.Headless" Version="$(MajorsilenceFormsVersion)" />
     <PackageVersion Include="Majorsilence.Forms.Skia" Version="$(MajorsilenceFormsVersion)" />
     <PackageVersion Include="Avalonia.Android" Version="$(AvaloniaVersion)" />

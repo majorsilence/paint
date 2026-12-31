@@ -3,10 +3,14 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>$(_TargetFramework)</TargetFramework>
+    <!-- Affects dotnet publish only: one native executable, with nothing beside it. -->
+    <PublishAot>true</PublishAot>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Paint.App\Paint.App.csproj" />
     <PackageReference Include="Majorsilence.Forms.Avalonia" />
+    <!-- Links Skia, HarfBuzz, ANGLE and libAvaloniaNative into that executable. -->
+    <PackageReference Include="Majorsilence.Forms.Avalonia.NativeStatic" />
     <!-- For the render-headless switch in Program.cs. -->
     <PackageReference Include="Majorsilence.Forms.Headless" />
   </ItemGroup>
