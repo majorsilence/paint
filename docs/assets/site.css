@@ -38,6 +38,20 @@ h2 { margin: 2.5rem 0 .75rem; font-size: 1.35rem; }
 a { color: #0000c0; }
 a:focus-visible { outline: 2px dotted currentColor; outline-offset: 2px; }
 
+.button {
+  display: inline-block;
+  padding: .6rem 1.1rem;
+  background: var(--face);
+  color: #000;
+  font-weight: 700;
+  text-decoration: none;
+  border: 2px solid;
+  border-color: #fff var(--shade) var(--shade) #fff;
+  outline: 1px solid #000;
+}
+.button:hover { background: #d0d0d0; }
+.button:active { border-color: var(--shade) #fff #fff var(--shade); }
+
 img { display: block; max-width: 100%; height: auto; margin: 1.5rem 0; }
 
 code { font: .9em ui-monospace, Consolas, monospace; }

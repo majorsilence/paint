@@ -10,8 +10,30 @@ layer, so one UI runs on desktop, in the browser and on phones.
 
 ![Paint showing a drawing of a sailing boat and a lighthouse]({{ '/screenshot.png' | relative_url }})
 
-[Read the guide]({{ '/guide.html' | relative_url }}), or
-[build and run it]({{ '/build.html' | relative_url }}).
+<p><a class="button" href="{{ site.repo_url }}/releases/latest">Download the latest release</a></p>
+
+You can also [read the guide]({{ '/guide.html' | relative_url }}) or
+[build it yourself]({{ '/build.html' | relative_url }}).
+
+## Download
+
+Each download holds one executable, with nothing to install. Choose the file for your system from the
+[latest release]({{ site.repo_url }}/releases/latest):
+
+| System | File ends in |
+|---|---|
+| Windows (x64) | `windows-x64.zip` |
+| macOS (Apple silicon) | `macos-arm64.tar.gz` |
+| Linux (x64) | `linux-x64.tar.gz` |
+
+Linux needs Ubuntu 24.04 or another system at least as recent.
+
+The executables are not signed, so Windows and macOS warn about them. On macOS, unpack the file, then run
+this in its folder before opening Paint:
+
+```bash
+xattr -d com.apple.quarantine Paint
+```
 
 ## Features
 
