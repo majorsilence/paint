@@ -15,13 +15,14 @@
   <header>
     <nav aria-label="Site">
       <a class="name" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+      <a href="{{ '/try.html' | relative_url }}"{% if page.url == "/try.html" %} aria-current="page"{% endif %}>Try it</a>
       <a href="{{ '/guide.html' | relative_url }}"{% if page.url == "/guide.html" %} aria-current="page"{% endif %}>Guide</a>
       <a href="{{ '/build.html' | relative_url }}"{% if page.url == "/build.html" %} aria-current="page"{% endif %}>Build</a>
       <a href="{{ site.repo_url }}/releases/latest">Download</a>
       <a href="{{ site.repo_url }}">GitHub</a>
     </nav>
   </header>
-  <main>
+  <main{% if page.wide %} class="wide"{% endif %}>
 {{ content }}
   </main>
   <footer>

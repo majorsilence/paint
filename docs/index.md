@@ -10,7 +10,8 @@ layer, so one UI runs on desktop, in the browser and on phones.
 
 ![Paint showing a drawing of a sailing boat and a lighthouse]({{ '/screenshot.png' | relative_url }})
 
-<p><a class="button" href="{{ site.repo_url }}/releases/latest">Download the latest release</a></p>
+<p><a class="button" href="{{ site.repo_url }}/releases/latest">Download the latest release</a>
+<a class="button" href="{{ '/try.html' | relative_url }}">Try it in your browser</a></p>
 
 You can also [read the guide]({{ '/guide.html' | relative_url }}) or
 [build it yourself]({{ '/build.html' | relative_url }}).

@@ -1,10 +1,17 @@
 name: Pages
 
-# Publishes the Jekyll site in docs/ to https://majorsilence.github.io/paint/.
+# Publishes the Jekyll site in docs/ to https://majorsilence.github.io/paint/, with the browser version
+# of the app in app/.
 on:
   push:
     branches: [main]
-    paths: ["docs/**", ".github/workflows/pages.yml"]
+    paths:
+      - "docs/**"
+      - "src/**"
+      - "heads/Paint.Wasm/**"
+      - "Directory.*.props"
+      - "global.json"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -24,6 +31,21 @@ jobs:
         with:
           source: docs
           destination: _site
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet workload install wasm-tools
+      - name: Publish the web app
+        run: dotnet publish heads/Paint.Wasm -c Release
+      # Pages compresses files itself and never serves the .br and .gz copies. Jekyll's container leaves
+      # _site owned by root.
+      - name: Add the web app to the site
+        run: |
+          app=heads/Paint.Wasm/bin/Release/net10.0-browser/publish/wwwroot
+          find "$app" \( -name '*.br' -o -name '*.gz' \) -delete
+          sudo cp -r "$app" _site/app
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

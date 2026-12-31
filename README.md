@@ -5,6 +5,9 @@ A picture editor in the style of the Paint program of the mid-1990s, written as 
 layer. One UI, written against the WinForms programming model, runs on desktop, in the browser and on
 phones.
 
+[Try it in your browser](https://majorsilence.github.io/paint/try.html), or
+[download the latest release](https://github.com/majorsilence/paint/releases/latest).
+
 This is an independent project. It is not affiliated with or endorsed by Microsoft.
 
 ![Paint showing a drawing of a sailing boat and a lighthouse](docs/screenshot.png)
@@ -75,7 +78,7 @@ dotnet build heads/Paint.iOS -t:Run
 ```
 
 Without the workload, the Android and iOS projects build as empty libraries, so building the whole
-solution still works. The iOS head has not been built or run yet.
+solution still works. The iOS app builds for the simulator in CI, but has not been run yet.
 
 To draw the window to a PNG without a display:
 
