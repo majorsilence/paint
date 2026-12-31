@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.url == "/" %}{{ site.title }}{% else %}{{ page.title }} - {{ site.title }}{% endif %}</title>
+  <meta name="description" content="{{ page.description | default: site.description | escape }}">
+  <meta property="og:title" content="{{ page.title | default: site.title | escape }}">
+  <meta property="og:description" content="{{ page.description | default: site.description | escape }}">
+  <meta property="og:image" content="{{ '/screenshot.png' | absolute_url }}">
+  <link rel="icon" href="{{ '/assets/icon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+</head>
+<body>
+  <header>
+    <nav aria-label="Site">
+      <a class="name" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+      <a href="{{ '/guide.html' | relative_url }}"{% if page.url == "/guide.html" %} aria-current="page"{% endif %}>Guide</a>
+      <a href="{{ '/build.html' | relative_url }}"{% if page.url == "/build.html" %} aria-current="page"{% endif %}>Build</a>
+      <a href="{{ site.repo_url }}">GitHub</a>
+    </nav>
+  </header>
+  <main>
+{{ content }}
+  </main>
+  <footer>
+    {%- comment %} The default colour box, from src/Paint.Core/Palette.cs. {% endcomment %}
+    {%- assign colours = "000000 808080 800000 808000 008000 008080 000080 800080 808040 004040 0080ff 004080 8000ff 804000 ffffff c0c0c0 ff0000 ffff00 00ff00 00ffff 0000ff ff00ff ffff80 00ff80 80ffff 8080ff ff0080 ff8040" | split: " " %}
+    <div class="palette" aria-hidden="true">
+      {%- for colour in colours %}<i style="background:#{{ colour }}"></i>{% endfor -%}
+    </div>
+    <p>An independent project, not affiliated with or endorsed by Microsoft.
+    Licensed under MIT, Apache 2.0 or BSD 3-Clause, at your choice.</p>
+  </footer>
+</body>
+</html>

@@ -29,6 +29,7 @@ clipboard where the platform allows it, but exchanging them with other applicati
 | `src/Paint.Core` | The document, tools and codecs. SkiaSharp only, no UI. |
 | `src/Paint.App` | The window, controls and dialogs, on Majorsilence.Forms. |
 | `heads/` | One small project each for desktop, WebAssembly, Android and iOS. |
+| `docs/` | The project site, for GitHub Pages. See [docs/README.md](docs/README.md). |
 | `tests/Paint.Tests` | Tool and imaging tests, and UI tests on the headless backend. |
 
 Dependencies come from nuget.org; the versions are in `Directory.Packages.props`.

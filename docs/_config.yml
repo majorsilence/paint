@@ -1,0 +1,15 @@
+# The project site, built by GitHub Pages from this folder.
+title: Paint
+description: A picture editor in the style of the Paint program of the mid-1990s, for desktop, browser and phones.
+url: https://majorsilence.github.io
+baseurl: /paint
+repo_url: https://github.com/majorsilence/paint
+
+exclude:
+  - README.md
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
