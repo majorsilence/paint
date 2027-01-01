@@ -43,10 +43,6 @@ public partial class MainForm
             Editor.Invalidate ();
         });
 
-        // The framework draws a shortcut this long over the item's own text, so it is not shown.
-        var clearImage = Item ("&Clear Image", () => Editor.ClearImage (), Keys.Control | Keys.Shift | Keys.N);
-        clearImage.ShowShortcutKeys = false;
-
         var file = SubMenu ("&File",
             Item ("&New", () => _ = NewAsync (), Keys.Control | Keys.N),
             Item ("&Open...", () => _ = OpenAsync (), Keys.Control | Keys.O),
@@ -81,7 +77,7 @@ public partial class MainForm
             Item ("&Stretch/Skew...", () => _ = StretchSkewAsync (), Keys.Control | Keys.W),
             Item ("&Invert Colors", () => Editor.Transform (ImageOps.Invert), Keys.Control | Keys.I),
             Item ("&Attributes...", () => _ = AttributesAsync (), Keys.Control | Keys.E),
-            clearImage,
+            Item ("&Clear Image", () => Editor.ClearImage (), Keys.Control | Keys.Shift | Keys.N),
             opaque);
 
         var colors = SubMenu ("&Colors",

@@ -16,20 +16,37 @@ public sealed class ColorBox : Control
     private const int Pad = 4;
 
     private readonly PaintEditor editor;
-    private readonly int cell;
+    private readonly int usualCell;
+    private int cell;
+    private SKColor? beforePress;
 
     public ColorBox (PaintEditor editor, bool touch)
     {
         this.editor = editor;
-        cell = touch ? 22 : 16;
+        cell = usualCell = touch ? 22 : 16;
         Height = cell * 2 + Pad * 2;
         editor.ColorsChanged += (_, _) => Invalidate ();
         LongPress += (_, e) => {
             var slot = SlotAt (e.Location);
 
-            if (slot >= 0)
-                Choose (slot, background: true);
+            if (slot < 0)
+                return;
+
+            // The press that began this already chose the foreground.
+            if (beforePress is { } foreground)
+                editor.Document.Foreground = foreground;
+
+            Choose (slot, background: true);
         };
+    }
+
+    /// <summary>Sizes the swatches so that they all fit in a width, and fill it if asked to.</summary>
+    public void FitTo (int width, bool fill)
+    {
+        // The current colours are as wide as two more columns.
+        cell = Math.Clamp ((width - Pad * 3) / (Columns + 2), 12, fill ? 34 : usualCell);
+        Height = cell * 2 + Pad * 2;
+        Invalidate ();
     }
 
     public SKColor[] Colors { get; private set; } = Palette.Default ();
@@ -90,6 +107,8 @@ public sealed class ColorBox : Control
         }
 
         var slot = SlotAt (e.Location);
+
+        beforePress = editor.Document.Foreground;
 
         if (slot >= 0)
             Choose (slot, e.Button == MouseButtons.Right);

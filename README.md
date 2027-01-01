@@ -102,6 +102,8 @@ The executables are not signed, so Windows and macOS warn about them. On macOS, 
 ## Touch screens
 
 - Drag with one finger to draw. Use the scroll bars to move around, and pinch to zoom.
+- Held upright, a phone shows the tools across the bottom; on its side, in four columns at the left. The
+  browser version does the same in a small window.
 - There is no right button: tap the two current colours to swap them. Long-press a palette colour to
   make it the background colour.
 

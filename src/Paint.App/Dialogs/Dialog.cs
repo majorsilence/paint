@@ -20,7 +20,12 @@ public abstract class Dialog : Form
         MaximizeBox = MinimizeBox = false;
 
         var ok = Add (new Button { Text = "OK" }, cancel ? DialogWidth - 180 : (DialogWidth - 80) / 2, height - 38, 80, 28);
-        ok.Click += (_, _) => DialogResult = DialogResult.OK;
+        ok.Click += (_, _) => {
+            // Enter presses OK without moving the focus, and a NumericUpDown only takes up a typed number
+            // when it loses it.
+            ok.Focus ();
+            DialogResult = DialogResult.OK;
+        };
         AcceptButton = ok;
 
         if (cancel) {
@@ -37,6 +42,6 @@ public abstract class Dialog : Form
         return control;
     }
 
-    protected NumberBox Number (int x, int y, int minimum, int maximum, int value, Control? parent = null)
-        => Add (new NumberBox (minimum, maximum, value), x, y, 90, 26, parent);
+    protected NumericUpDown Number (int x, int y, int minimum, int maximum, int value, Control? parent = null)
+        => Add (new NumberField { Minimum = minimum, Maximum = maximum, Value = Math.Clamp (value, minimum, maximum) }, x, y, 90, 26, parent);
 }

@@ -8,7 +8,7 @@ namespace PaintApp.Dialogs;
 
 public sealed class AttributesDialog : Dialog
 {
-    private readonly NumberBox width, height;
+    private readonly NumericUpDown width, height;
     private readonly RadioButton monochrome;
 
     public AttributesDialog (PaintDocument document) : base ("Attributes", 200)
@@ -24,9 +24,9 @@ public sealed class AttributesDialog : Dialog
         Add (new RadioButton { Text = "Colors", Checked = !document.IsMonochrome }, 160, 28, 90, 24, colors);
     }
 
-    public int ImageWidth => width.Value;
+    public int ImageWidth => (int) width.Value;
 
-    public int ImageHeight => height.Value;
+    public int ImageHeight => (int) height.Value;
 
     public bool Monochrome => monochrome.Checked;
 }
@@ -72,7 +72,7 @@ public sealed class FlipRotateDialog : Dialog
 
 public sealed class StretchSkewDialog : Dialog
 {
-    private readonly NumberBox stretchX, stretchY, skewX, skewY;
+    private readonly NumericUpDown stretchX, stretchY, skewX, skewY;
 
     public StretchSkewDialog () : base ("Stretch and Skew", 232)
     {
@@ -91,7 +91,7 @@ public sealed class StretchSkewDialog : Dialog
 
     public Func<SKBitmap, SKBitmap> Transform (SKColor fill)
     {
-        int x = stretchX.Value, y = stretchY.Value, ax = skewX.Value, ay = skewY.Value;
+        int x = (int) stretchX.Value, y = (int) stretchY.Value, ax = (int) skewX.Value, ay = (int) skewY.Value;
 
         return image => {
             var stretched = ImageOps.Stretch (image, x, y);

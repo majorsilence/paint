@@ -53,5 +53,7 @@ In the browser version, the browser may keep some of these for itself. Use the m
 ## Touch screens
 
 - Drag with one finger to draw. Use the scroll bars to move around, and pinch to zoom.
+- Held upright, a phone shows the tools across the bottom; on its side, in four columns at the left. The
+  browser version does the same in a small window.
 - Tap the two current colours to swap them. Long-press a palette colour to make it the background
   colour.
