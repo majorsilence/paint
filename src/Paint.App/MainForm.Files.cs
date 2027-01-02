@@ -138,14 +138,11 @@ public partial class MainForm
     {
         FinishDrawing ();
 
-        // Android's picker appends the default extension even to a name that has one.
-        var suggested = Path.GetFileNameWithoutExtension (fileName);
-
         var dialog = new SaveFileDialog {
             Filter = SaveFilter,
             DefaultExt = "bmp",
             AddExtension = true,
-            FileName = OperatingSystem.IsAndroid () ? suggested : suggested + ".bmp",
+            FileName = Path.GetFileNameWithoutExtension (fileName) + ".bmp",
         };
 
         if (await dialog.ShowDialogAsync (this) != DialogResult.OK)

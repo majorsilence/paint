@@ -4,6 +4,7 @@ using Majorsilence.Forms;
 using Majorsilence.Forms.Headless;
 using PaintApp.Core;
 using PaintApp.Core.Tools;
+using PaintApp.Dialogs;
 using SkiaSharp;
 using Xunit;
 
@@ -176,14 +177,35 @@ public sealed class MainFormTests : IDisposable
     }
 
     [Theory]
-    [InlineData ("200", 200)]
-    [InlineData ("99999", Bitmaps.MaxSide)]
-    [InlineData ("abc", 640)]
-    public void Number_box_holds_input_to_its_limits (string typed, int expected)
+    [InlineData ("200", 200, true)]
+    [InlineData ("200", 200, false)]
+    [InlineData ("99999", Bitmaps.MaxSide, false)]
+    [InlineData ("-", 640, false)]
+    public void A_size_typed_in_Attributes_is_used_and_held_to_its_limits (string typed, int expected, bool pressEnter)
     {
-        var box = new PaintApp.Controls.NumberBox (1, Bitmaps.MaxSide, 640) { Text = typed };
+        using var dialog = new AttributesDialog (form.Editor.Document) { FormBorderStyle = FormBorderStyle.None };
+        dialog.Show ();
+        HeadlessRenderer.CapturePng (dialog, 300, 200);
 
-        Assert.Equal (expected, box.Value);
+        var width = dialog.Controls.OfType<NumericUpDown> ().First ();
+        ClickIn (dialog, width, 10);
+
+        foreach (var character in typed)
+            HeadlessRenderer.TextInput (dialog, character.ToString ());
+
+        if (pressEnter)
+            HeadlessRenderer.KeyDown (dialog, Keys.Enter);
+        else
+            ClickIn (dialog, dialog.Controls.OfType<Button> ().Single (b => b.Text == "OK"), 10);
+
+        Assert.Equal (DialogResult.OK, dialog.DialogResult);
+        Assert.Equal (expected, dialog.ImageWidth);
+    }
+
+    private static void ClickIn (Form window, Control control, int inset)
+    {
+        var at = WindowPoint (control, inset, inset);
+        HeadlessRenderer.Click (window, at.X, at.Y);
     }
 
     private int BlackPixels ()
@@ -263,14 +285,17 @@ public sealed class MainFormTests : IDisposable
     }
 
     [Fact]
-    public void Long_press_on_a_palette_colour_sets_the_background ()
+    public void Long_press_on_a_palette_colour_sets_only_the_background ()
     {
         var red = form.ColorBox.SwatchBounds (16);
         var at = WindowPoint (form.ColorBox, red.X + 3, red.Y + 3);
 
+        HeadlessRenderer.MouseDown (form, at.X, at.Y);
         HeadlessRenderer.LongPress (form, at.X, at.Y);
+        HeadlessRenderer.MouseUp (form, at.X, at.Y);
 
         Assert.Equal (SKColors.Red, form.Editor.Document.Background);
+        Assert.Equal (SKColors.Black, form.Editor.Document.Foreground);
     }
 
     [Fact]

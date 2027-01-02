@@ -8,12 +8,7 @@ using SkiaSharp;
 namespace PaintApp.Controls;
 
 /// <summary>The drawing surface: shows the picture at the current zoom and turns mouse input into tool input.</summary>
-/// <remarks>
-/// It derives from ScrollBar only to get finger drawing. On Android, iOS and in the browser
-/// Majorsilence.Forms turns any touch drag into a scroll gesture and releases the mouse press, and the
-/// one control type it leaves alone is ScrollBar. See FRAMEWORK_NOTES.md.
-/// </remarks>
-public sealed class CanvasView : ScrollBar
+public sealed class CanvasView : Control
 {
     public const int ImageMargin = 4;
     private const int HandleSize = 5;
@@ -32,14 +27,15 @@ public sealed class CanvasView : ScrollBar
         this.editor = editor;
         SetStyle (ControlStyles.Selectable, true);
         TabStop = true;
+
+        // A finger drag draws. Without this it would become a scroll gesture.
+        CapturesTouchDrag = true;
     }
 
     /// <summary>Raised when a press on the surface should first end something, such as text entry.</summary>
     public Func<bool>? InterceptPress { get; set; }
 
     /// <summary>A button went down on the picture, and came up again.</summary>
-    /// <remarks>Control.MouseDown and MouseUp are not raised: they come from the ScrollBar base this
-    /// control deliberately does not call.</remarks>
     public event Action<bool>? StrokeChanged;
 
     /// <summary>The view was zoomed or scrolled.</summary>
@@ -91,6 +87,8 @@ public sealed class CanvasView : ScrollBar
 
     protected override void OnMouseDown (MouseEventArgs e)
     {
+        base.OnMouseDown (e);
+
         if (InterceptPress?.Invoke () == true)
             return;
 
@@ -119,6 +117,8 @@ public sealed class CanvasView : ScrollBar
 
     protected override void OnMouseMove (MouseEventArgs e)
     {
+        base.OnMouseMove (e);
+
         var point = ToImage (e.Location);
         PointerPositionChanged?.Invoke (editor.Document.Bounds.Contains (point.X, point.Y) ? point : null);
 
@@ -144,6 +144,8 @@ public sealed class CanvasView : ScrollBar
 
     protected override void OnMouseUp (MouseEventArgs e)
     {
+        base.OnMouseUp (e);
+
         if (resizeHandle >= 0) {
             resizeHandle = -1;
             Capture = false;
@@ -188,7 +190,6 @@ public sealed class CanvasView : ScrollBar
         base.OnKeyDown (e);
     }
 
-    // The ScrollBar this derives from would otherwise draw a track and thumb.
     protected override void OnPaintBackground (PaintEventArgs e) => e.Canvas.Clear (Backdrop);
 
     protected override void OnPaint (PaintEventArgs e)

@@ -21,14 +21,24 @@ public partial class MainForm : Form
     private SKRectI textArea;
 
     public MainForm ()
+        : this (
+            adaptive: OperatingSystem.IsAndroid () || OperatingSystem.IsIOS () || OperatingSystem.IsBrowser (),
+            touch: OperatingSystem.IsAndroid () || OperatingSystem.IsIOS ())
     {
+    }
+
+    /// <param name="adaptive">Whether the layout follows the size of the screen. See MainForm.Layout.cs.</param>
+    /// <param name="touch">Whether to make targets big enough for fingers.</param>
+    public MainForm (bool adaptive, bool touch)
+    {
+        this.adaptive = adaptive;
         Theme.SetBuiltInTheme (BuiltInTheme.Classic);
 
-        // Fingers need bigger targets than a mouse does.
-        var touch = OperatingSystem.IsAndroid () || OperatingSystem.IsIOS ();
-
         Size = new Size (800, 600);
-        MinimumSize = new Size (320, 360);
+
+        // A phone's screen is the size it is: a minimum would only push the bottom out of sight.
+        if (!adaptive)
+            MinimumSize = new Size (320, 360);
 
         Editor = new PaintEditor ();
         CanvasArea = new CanvasArea (Editor) { Dock = DockStyle.Fill };
@@ -86,6 +96,8 @@ public partial class MainForm : Form
         Canvas.ViewChanged += (_, _) => PlaceTextEntry ();
         CanvasArea.ZoomChanging += (_, _) => CommitText ();
         spray.Tick += (_, _) => Editor.Tool.Tick ();
+
+        BackRequested += (_, e) => e.Cancel = CancelOpenDialog ();
 
         UpdateTitle ();
         UpdateEditMenu ();

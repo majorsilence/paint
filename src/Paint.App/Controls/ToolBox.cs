@@ -8,36 +8,64 @@ using SkiaSharp;
 
 namespace PaintApp.Controls;
 
-/// <summary>The two columns of tools, with the current tool's options in the box below them.</summary>
+/// <summary>The tools in columns with the current tool's options below, or as a strip with them alongside.</summary>
 public sealed class ToolBox : Control
 {
     private const int Pad = 3;
     private const int OptionsHeight = 70;
+    private const int OptionsWidth = 68;
+    private const int StripColumns = 8;
     private static readonly SKColor Highlight = new (0xFF000080);
 
     private readonly PaintEditor editor;
-    private readonly int largestCell;
+    private readonly int largestCell, columnWidth;
+    private int columns = 2;
 
     public ToolBox (PaintEditor editor, bool touch)
     {
         this.editor = editor;
         largestCell = touch ? 40 : 26;
-        Width = (touch ? 36 : 26) * 2 + Pad * 2;
+        columnWidth = touch ? 36 : 26;
+        Width = columnWidth * 2 + Pad * 2;
         editor.ToolChanged += (_, _) => Invalidate ();
     }
 
-    private int CellWidth => (Width - Pad * 2) / 2;
+    private int Rows => Enum.GetValues<ToolKind> ().Length / columns;
+
+    private bool IsStrip => columns == StripColumns;
+
+    private int CellWidth => (Width - Pad * 2 - (IsStrip ? OptionsWidth + Pad * 2 : 0)) / columns;
 
     // Rows shrink so that every tool and the options box stay on screen on a short display.
-    private int CellHeight => Math.Clamp ((Height - OptionsHeight - Pad * 3) / 8, 18, largestCell);
+    private int CellHeight => IsStrip ? (Height - Pad * 2) / Rows : Math.Clamp ((Height - OptionsHeight - Pad * 3) / Rows, 18, largestCell);
+
+    /// <summary>Stands at the left with this many columns.</summary>
+    public void ShowAsColumns (int count)
+    {
+        columns = count;
+        Dock = DockStyle.Left;
+        Width = columnWidth * count + Pad * 2;
+        Invalidate ();
+    }
+
+    /// <summary>Lies across the bottom in two rows, which leaves a narrow screen's width to the picture.</summary>
+    public void ShowAsStrip ()
+    {
+        columns = StripColumns;
+        Dock = DockStyle.Bottom;
+        Height = 40 * Rows + Pad * 2;
+        Invalidate ();
+    }
 
     public Rectangle ToolBounds (ToolKind kind)
     {
         var index = (int) kind;
-        return new Rectangle (Pad + index % 2 * CellWidth, Pad + index / 2 * CellHeight, CellWidth, CellHeight);
+        return new Rectangle (Pad + index % columns * CellWidth, Pad + index / columns * CellHeight, CellWidth, CellHeight);
     }
 
-    public Rectangle OptionsBounds => new (Pad + 2, Pad * 2 + CellHeight * 8, Width - Pad * 2 - 4, OptionsHeight);
+    public Rectangle OptionsBounds => IsStrip
+        ? new (Width - Pad - OptionsWidth, Pad, OptionsWidth, Height - Pad * 2)
+        : new (Pad + 2, Pad * 2 + CellHeight * Rows, Width - Pad * 2 - 4, OptionsHeight);
 
     private sealed record Option (Rectangle Bounds, bool Selected, Action Choose, Action<SKCanvas, SKRect, SKColor> Draw);
 

@@ -4,9 +4,10 @@ What building this app turned up, against the 26.11.19 packages. Line numbers re
 repository at commit `dc496bb8`.
 
 Fixes for all eight were merged in
-[Majorsilence.Forms#742](https://github.com/majorsilence/Majorsilence.Forms/pull/742), and the app now
-uses a later release (see `Directory.Packages.props`). Its workarounds have not been removed yet, so
-the list below describes 26.11.19.
+[Majorsilence.Forms#742](https://github.com/majorsilence/Majorsilence.Forms/pull/742). The app now uses a
+release that has them (see `Directory.Packages.props`), and the workarounds named below are gone. The
+list is kept as a record of 26.11.19. The fixes were checked on an Android 16 emulator with 26.13.1
+([#2](https://github.com/majorsilence/paint/issues/2)).
 
 ## Gaps and bugs
 
@@ -64,14 +65,26 @@ workload is absent and builds the Android head as a stub. This repo also checks 
 
 ## Things to know when writing an app
 
+- `Form.SizeClass` looks at the width only, so a phone on its side counts as `Expanded`, like a desktop
+  window. An app that needs height as well has to check it itself: see `MainForm.Layout.cs`.
+- `NumericUpDown.Value` does not include a number still being typed, and Enter presses the dialog's
+  `AcceptButton` without moving the focus. So the OK button here takes the focus first. (26.13.1)
+- `NumericUpDown` does not bring up the on-screen keyboard, so on a phone its number could only be
+  stepped. `NumberField` adds `ITextInputControl`, which does; it gets the letter keyboard, not a number
+  pad, because only a `TextBoxBase` can ask for that. (26.13.1)
+- On Android, an open dialog is not moved when the screen turns, and Back does not close it; without
+  handling, its buttons can end up out of reach. `MainForm` does both. (26.13.1)
+- `LongPress` comes after the `MouseDown` that began it, so whatever the press did has to be undone.
+- Chrome's device emulation draws the browser version at twice the size when it emulates a pixel ratio
+  of 2. A real 2x display is drawn correctly.
 - A root namespace of `Paint` collides with the `Control.Paint` event, so this app uses `PaintApp`.
 - A disabled `ToolStripMenuItem` ignores its shortcut (as in WinForms), so enabled state has to be kept
   current, not just refreshed in `DropDownOpening`.
 
 ## What worked well
 
-- One UI served desktop, browser and Android. The only platform checks are larger touch targets on
-  phones and the Android file name in item 6.
+- One UI served desktop, browser and Android. The only platform checks are larger touch targets
+  and a layout that follows the screen, on phones and in the browser.
 - `OnPaint` and mouse events both use logical units, so a pixel-exact canvas needs no DPI arithmetic.
 - The headless backend made UI tests quick to write, including keyboard shortcuts and file dialogs.
 - `OpenFileDialog.OpenFileAsync` and `SaveFileDialog.OpenFileAsync` gave one file code path for all
