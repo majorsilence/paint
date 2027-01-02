@@ -68,7 +68,7 @@ public partial class MainForm
 
         // A dialog stays where it was when the screen turns, which can put its buttons out of reach.
         foreach (var dialog in OpenDialogs ().Where (form => form.WindowState == FormWindowState.Normal))
-            dialog.Location = new Point (Math.Max (0, (size.Width - dialog.Width) / 2), Math.Max (0, (size.Height - dialog.Height) / 2));
+            dialog.CenterToParent ();
     }
 
     private IEnumerable<Form> OpenDialogs () => Application.OpenForms.Where (form => form != this && form.Modal).ToList ();
